@@ -158,7 +158,8 @@ class SourceFingerprintTests(unittest.TestCase):
         command = Path(sys.executable).as_posix() + ';' + failed_reset.as_posix()
         output = self.configure('-DTEST_RESET_COMMAND=' + command, success=False)
         self.assertIn('Cannot reset', output)
-        self.assertIn('requested reset failure', output)
+        # CMake may wrap the message, depending on the length of the path.
+        self.assertIn('requested reset failure', ' '.join(output.split()))
         self.assertTrue(self.marker.exists())
         self.assertTrue(self.reset_pending.exists())
         self.assertEqual(self.stamp.read_text(), old_stamp)
